@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#31564b"><meta name="description" content="A 30-day Christ-centred marriage preparation journey for Sharine and Shijin.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Growing Together in Christ · Sharine & Shijin</title>
+<style>
+:root{--bg:#fbf6f1;--card:#fff;--ink:#34483e;--muted:#7d897f;--sage:#315e4b;--rose:#d98c91;--line:#e7e9df;--gold:#c59a55}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#f5e9e5,#f7f8f1 45%,#fbf6f1);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:760px;margin:auto;padding:18px 16px 60px}.hero{background:linear-gradient(135deg,#315e4b,#6d8a70);color:white;border-radius:26px;padding:28px 22px;text-align:center}.hero h1{font:600 2rem Georgia,serif;margin:6px 0}.eyebrow{letter-spacing:.16em;font-size:.72rem;text-transform:uppercase}.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin:15px 0;box-shadow:0 6px 22px #34483e0b}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:var(--muted);font-size:.9rem}.pill{background:#edf3ed;color:#315e4b;border-radius:999px;padding:4px 11px;font-size:.8rem;font-weight:650}.progress{height:9px;background:#e9eee8;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--sage);width:0}.btn{border:0;border-radius:999px;background:var(--sage);color:white;padding:12px 18px;font:inherit;font-weight:650;cursor:pointer}.btn.secondary{background:#edf3ed;color:var(--sage)}.btn:disabled{opacity:.45}.days{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.day{border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px 4px;color:var(--ink);cursor:pointer}.day.active{outline:2px solid var(--rose)}.day.done{background:#e8f1e9;border-color:#9db8a0}.day small{display:block;color:var(--muted)}h2,h3{font-family:Georgia,serif}h2{margin:0 0 8px}.ref{color:#9b6e58;font-weight:650}.question{background:#faf5f0;border-left:4px solid var(--rose);padding:12px;border-radius:0 12px 12px 0}.field{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px;font:inherit;background:#fff;color:var(--ink)}label{font-weight:650;font-size:.9rem}.foot{text-align:center;color:var(--muted);font-size:.8rem;margin-top:24px}a{color:var(--sage)}@media(min-width:600px){.days{grid-template-columns:repeat(10,1fr)}}
+</style></head><body><main class="wrap">
+<header class="hero"><div class="eyebrow">Sharine & Shijin</div><h1>Growing Together in Christ</h1><div>One faith · One journey · A lifetime of love</div><p class="pill" style="background:#ffffff2e;color:white">23 December 2026 – 21 January 2027</p></header>
+<section class="card"><div class="row"><div><strong>Our 30-day journey</strong><div class="muted" id="count">0 of 30 days completed</div></div><span class="pill" id="pct">0%</span></div><div class="progress" style="margin-top:12px"><span id="bar"></span></div><p class="muted" id="sync">Connect both phones with the same private couple code to share progress.</p>
+<div style="display:grid;gap:9px;margin-top:14px"><label for="person">I am</label><select class="field" id="person"><option value="Sharine">Sharine</option><option value="Shijin">Shijin</option></select><label for="coupleCode">Private couple code (use the same code on both phones)</label><input class="field" id="coupleCode" autocomplete="off" placeholder="Create a private code, at least 16 characters"><button class="btn" id="connect">Connect shared progress</button><div class="muted" id="connection"></div></div><div id="memberProgress" class="muted" style="margin-top:12px">Sharine: — · Shijin: —</div></section>
+<section class="card"><div class="row"><h2>Daily devotion</h2><span class="pill" id="daydate"></span></div><div class="muted" id="daynum"></div><h2 id="topic"></h2><p class="ref" id="refs"></p><div class="question" id="question"></div><p class="muted">Read together · Reflect honestly · Pray for one another · Choose one practical action.</p><div class="row"><button class="btn secondary" id="prev">← Previous</button><button class="btn" id="complete">Mark complete ✓</button><button class="btn secondary" id="next">Next →</button></div></section>
+<section class="card"><h2>30-day calendar</h2><div class="days" id="days"></div></section>
+<section class="card"><h2>Our prayer journal</h2><p class="muted">Write a prayer or one thing you are grateful for. (Stored on this device until cloud sync is configured.)</p><textarea class="field" id="journal" rows="4" placeholder="Today, we thank God for…"></textarea><p class="muted" id="savehint">Saved on this device.</p></section>
+<section class="card"><h2>Daily reminders</h2><p>Morning reminder: <strong>8:00 AM</strong>. Evening check-in: <strong>8:00 PM</strong> if today's study is not marked complete.</p><p class="muted">Browser reminders require notification permission and the app to be installed. Reliable reminders while the app is closed need push-notification setup (included in the deployment guide).</p><button class="btn secondary" id="notify">Enable notifications</button><span class="muted" id="notifymsg"></span></section>
+<footer class="foot">“Unless the Lord builds the house, the builders labour in vain.” · Psalm 127:1</footer>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+// FIREBASE CONFIG: replace these placeholders with your Firebase Web App config.
+const firebaseConfig = {
+  apiKey: "AIzaSyCL0E8xyuaJ7P5f0aV45n1jz1tbE0cqRbY",
+  authDomain: "sharine-shijin-bible-study.firebaseapp.com",
+  databaseURL: "https://sharine-shijin-bible-study-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "sharine-shijin-bible-study",
+  storageBucket: "sharine-shijin-bible-study.firebasestorage.app",
+  messagingSenderId: "915725132535",
+  appId: "1:915725132535:web:693e373ab8dc30bf6fa9f2"
+};
+const firebaseReady = !Object.values(firebaseConfig).some(v => String(v).includes("YOUR_"));
+let db=null, uid=null, room=null, members={}, stopListening=null;
+if(firebaseReady){try{const app=initializeApp(firebaseConfig);const auth=getAuth(app);db=getDatabase(app);const cred=await signInAnonymously(auth);uid=cred.user.uid;}catch(e){console.error(e);}}
+const D=[
+["God’s design for marriage","Genesis 1:26–28; Genesis 2:18–24","What does it mean that marriage is a covenant and that two become one?"],
+["Jesus on marriage","Matthew 19:3–6","What does Jesus teach us to protect and honour in marriage?"],
+["Build on the Rock","Matthew 7:24–27; Colossians 2:6–7","What will help us build our home on Christ rather than circumstances?"],
+["Love that is patient and kind","1 Corinthians 13:1–7","Which quality of love is hardest for me to practise?"],
+["Love in action","1 John 3:16–18; John 15:9–13","What practical act of love can I offer you this week?"],
+["Christlike, sacrificial love","Ephesians 5:1–2, 21–33","How does Jesus’ love shape the way spouses serve one another?"],
+["Humility and service","Philippians 2:1–8","How can we put each other first without keeping score?"],
+["Honour and gentleness","1 Peter 3:1–9","What do respect, understanding and gentleness look like at home?"],
+["Speaking life","Proverbs 18:20–21; Ephesians 4:29","What words help each of us feel safe, valued and encouraged?"],
+["Listening well","James 1:19–20; Proverbs 18:13","How can we listen before defending ourselves?"],
+["Truth spoken in love","Ephesians 4:15, 25–27","How can we be honest without being harsh?"],
+["Handling anger","Proverbs 15:1; 29:11; Ephesians 4:26–32","What should we do when a disagreement becomes heated?"],
+["Forgiving each other","Colossians 3:12–14; Matthew 6:14–15","How can we forgive sincerely while still addressing hurt?"],
+["Making peace","Matthew 5:9, 23–24; Romans 12:17–18","What does taking responsibility and repairing a hurt look like?"],
+["Patience in difficult seasons","Romans 5:1–5; Galatians 6:2","How can we carry each other’s burdens when life is hard?"],
+["Commitment and faithfulness","Malachi 2:14–16; Hebrews 13:4","What does lifelong faithfulness mean in everyday choices?"],
+["Trust and integrity","Proverbs 3:3–6; 10:9","What builds trust, and what behaviours could weaken it?"],
+["Guarding your heart","Proverbs 4:23; 1 Corinthians 6:18–20","What boundaries will protect our relationship and honour God?"],
+["Purity and intimacy","1 Corinthians 7:1–5; 1 Thessalonians 4:3–8","How can we approach intimacy with honour, care and mutuality?"],
+["Affection and delight","Song of Solomon 2:8–13; 8:6–7","How can we keep tenderness, affection and delight alive?"],
+["Friendship and companionship","Ecclesiastes 4:9–12; Proverbs 17:17","How will we keep nurturing friendship amid responsibilities?"],
+["Unity and differences","Romans 12:4–6; 1 Corinthians 12:12–20","How can we honour each other’s gifts, differences and callings?"],
+["Decisions and wise counsel","Proverbs 15:22; 16:3, 9","How should we make major decisions and seek advice?"],
+["Praying together","Matthew 6:5–13; Philippians 4:6–7","What simple, sustainable prayer rhythm can we begin?"],
+["Growing through Scripture","Psalm 119:9–16; 2 Timothy 3:16–17","How can God’s Word shape our choices and correct us?"],
+["Worship in daily life","Romans 12:1–2; Colossians 3:16–17","How can ordinary routines become acts of worship?"],
+["Church and accountability","Hebrews 10:23–25; Proverbs 27:17","Who will encourage us spiritually, and how will we stay connected to church?"],
+["Serving with our gifts","1 Peter 4:8–11; Galatians 5:13","How can we serve God together without neglecting our relationship?"],
+["Hospitality and generosity","Hebrews 13:1–2, 16; 2 Corinthians 9:6–8","How can our home become a place of welcome and generosity?"],
+["Work, rest and priorities","Exodus 20:8–11; Mark 6:30–32","How will we balance work, study, rest, church and time together?"]
+];
+const start=new Date(2026,11,23);let current=0;let completed=JSON.parse(localStorage.getItem("ssj_done")||"[]");let selectedName=localStorage.getItem("ssj_name")||"Sharine";let sharedReady=false;
+const $=id=>document.getElementById(id);const dateAt=i=>{let d=new Date(start);d.setDate(d.getDate()+i);return d};
+function memberByName(name){return Object.values(members).find(m=>m?.name===name)||{};}
+function combined(){return [...new Set([...((memberByName("Sharine").completed)||[]),...((memberByName("Shijin").completed)||[])])];}
+function updateMemberLine(){const a=memberByName("Sharine").completed?.length||0,b=memberByName("Shijin").completed?.length||0;$("memberProgress").textContent=`Sharine: ${a}/30 days · Shijin: ${b}/30 days · Couple: ${combined().length}/30 days`}
+function render(){let d=dateAt(current);$("daydate").textContent=d.toLocaleDateString("en-IN",{day:"numeric",month:"short"});$("daynum").textContent=`DAY ${String(current+1).padStart(2,"0")} · ${d.toLocaleDateString("en-IN",{weekday:"long",year:"numeric",month:"long",day:"numeric"})}`;$("topic").textContent=D[current][0];$("refs").textContent="Read: "+D[current][1];$("question").textContent="Talk together: "+D[current][2];$("complete").textContent=completed.includes(current)?"Completed ✓":"Mark complete ✓";$("prev").disabled=current===0;$("next").disabled=current===29;let n=sharedReady?combined().length:completed.length,p=Math.round(n/30*100);$("count").textContent=`${n} of 30 days completed`;$("pct").textContent=p+"%";$("bar").style.width=p+"%";$("days").innerHTML=D.map((x,i)=>`<button class="day ${i===current?'active':''} ${completed.includes(i)?'done':''}" data-i="${i}"><b>${i+1}</b><small>${completed.includes(i)?"✓ Done":"Day"}</small></button>`).join("");document.querySelectorAll(".day").forEach(b=>b.onclick=()=>{current=+b.dataset.i;render()})}
+$("prev").onclick=()=>{current--;render()};$("next").onclick=()=>{current++;render()};
+$("person").value=selectedName;
+$("person").onchange=e=>{selectedName=e.target.value;localStorage.setItem("ssj_name",selectedName);if(sharedReady){completed=members[selectedName]?.completed||[];render();updateMemberLine()}else render()};
+$("connect").onclick=()=>{const code=$("coupleCode").value.trim();if(!firebaseReady){$("connection").textContent="Firebase setup is not complete. Add your Firebase web configuration to index.html and publish again.";return}if(!uid){$("connection").textContent="Could not sign in. Enable Anonymous sign-in in Firebase Authentication.";return}if(code.length<16){$("connection").textContent="Please use a private code of at least 16 characters.";return}room=code.replace(/[^a-zA-Z0-9_-]/g,"_");localStorage.setItem("ssj_room",room);selectedName=$("person").value;localStorage.setItem("ssj_name",selectedName);if(stopListening)stopListening();(async()=>{try{const myRef=ref(db,`couples/${room}/members/${uid}`);const existing=await get(myRef);if(!existing.exists())await set(myRef,{name:selectedName,completed:[],updatedAt:Date.now()});stopListening=onValue(ref(db,`couples/${room}/members`),snap=>{members=snap.val()||{};completed=memberByName(selectedName).completed||[];sharedReady=true;$("sync").textContent="Shared progress is connected and updating live.";$("connection").textContent="Connected. Both phones are now sharing progress.";updateMemberLine();render()},err=>{$("connection").textContent="Could not read shared progress: "+err.message});}catch(e){$("connection").textContent="Could not join shared progress: "+e.message}})()};
+async function saveShared(){if(!sharedReady||!room)return;try{await set(ref(db,`couples/${room}/members/${uid}`),{name:selectedName,completed,updatedAt:Date.now()})}catch(e){$("connection").textContent="Save failed: "+e.message}}
+$("complete").onclick=async()=>{completed=completed.includes(current)?completed.filter(x=>x!==current):[...completed,current];localStorage.setItem("ssj_done",JSON.stringify(completed));render();if(sharedReady)await saveShared()};$("journal").value=localStorage.getItem("ssj_journal")||"";$("journal").oninput=e=>{localStorage.setItem("ssj_journal",e.target.value);$("savehint").textContent="Saved on this device."};$("notify").onclick=async()=>{if(!("Notification"in window)){$("notifymsg").textContent="Notifications are not supported in this browser.";return}let p=await Notification.requestPermission();$("notifymsg").textContent=p==="granted"?"Notifications enabled for this browser.":"Permission was not granted."};if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));
+const savedRoom=localStorage.getItem("ssj_room");if(savedRoom){$("coupleCode").value=savedRoom;}
+if(!firebaseReady){$("connection").textContent="Firebase cloud setup is pending. Local progress still works on this device.";}else if(!uid){$("connection").textContent="Firebase sign-in failed. Check Anonymous Authentication settings.";}
+render();
+</script></body></html>
